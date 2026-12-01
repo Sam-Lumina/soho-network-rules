@@ -389,6 +389,7 @@
   "threat_exceptions": [],
   "waimao": {
     "group": "外贸",
+    "shadowrocket_use_vps": false,
     "domains": ["+.perplexity.ai", "+.perplexity.com", "+.pplx.ai",
                 "+.quick.aws", "+.plato.ai.aws.dev", "+.awsapps.com", "oidc.us-east-1.amazonaws.com",
                 "identitycenter.amazonaws.com", "portal.sso.us-east-1.amazonaws.com"]

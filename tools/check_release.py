@@ -340,6 +340,9 @@ def shadowrocket_check(files, directory, policy):
 def waimao_check(files, policy):
     """The trade variant must equal the baseline except for the group sections and retargeted business rows."""
     group = policy["waimao"]["group"]
+    use_vps = policy["waimao"]["shadowrocket_use_vps"]
+    require(isinstance(use_vps, bool), "Invalid Shadowrocket VPS setting")
+    target = group if use_vps else "PROXY"
     raw = files["dist/stable/shadowrocket-waimao.conf"].decode()
     lines = [line for line in raw.splitlines() if line and not line.startswith("#")]
     require(lines == shadowrocket(policy, waimao=True).splitlines(), "Shadowrocket trade variant differs from policy")
@@ -347,27 +350,19 @@ def waimao_check(files, policy):
     start = lines.index("[Rule]")
     head, rules = lines[:start], lines[start:]
     test = "url=https://www.gstatic.com/generate_204,timeout=5"
-    require(head[:3] == ["[General]", "close-if-proxy-chain-missing = true", "[Proxy Group]"]
-            # Only the 外贸 group ships: Shadowrocket's proxy chain cannot point at a group, so each device
-            # sets 外贸-中转's chain to a concrete HK/JP node by hand.
-            and head[3] == f"{group} = fallback,{group}-直连,{group}-中转,interval=60,{test}"
-            and len(head) == 4,
-            "Unexpected trade variant groups")
+    expected_head = ["[General]", "close-if-proxy-chain-missing = true", "[Proxy Group]",
+                     f"{group} = fallback,{group}-直连,{group}-中转,interval=60,{test}"] if use_vps else []
+    require(head == expected_head, "Unexpected trade variant groups")
     # No node may ship in the public file: the trade nodes are added on each device.
     require(not any(line.startswith("[") and line not in ("[General]", "[Proxy Group]", "[Rule]") for line in lines),
             "Unexpected section in trade variant")
-    business = {host for row in policy["sets"] if row["policy"] == "proxy" and row.get("waimao")
-                for host in row["domains"]}
-    extra = [line for line in rules if line not in base]
-    require(extra == [line for line in rules if line.endswith("," + group)]
-            and all(line.rsplit(",", 1)[0].split(",", 1)[1] in {*(h.removeprefix("+.") for h in business),
-                                                               *(h.removeprefix("+.") for h in policy["waimao"]["domains"])}
-                    for line in extra), "Trade variant retargets an unlisted host")
-    # Pointing the group back at PROXY and dropping the trade-only hosts must give the baseline exactly.
-    trade_only = {domain_rule(host) + "," + group for host in policy["waimao"]["domains"]}
-    require([line.removesuffix("," + group) + ",PROXY" if line.endswith("," + group) else line
-             for line in rules if line not in trade_only] == base,
-            "Trade variant changed a non-business route")
+    business = {domain_rule(host) + ",PROXY" for row in policy["sets"]
+                if row["policy"] == "proxy" and row.get("waimao") for host in row["domains"]}
+    trade_only = {domain_rule(host) + "," + target for host in policy["waimao"]["domains"]}
+    require(trade_only.issubset(rules), "Missing a trade-only route")
+    require([line for line in rules if line not in trade_only] ==
+            [line.removesuffix(",PROXY") + "," + target if line in business else line for line in base],
+            "Trade variant routed an unlisted host or changed the baseline order")
     require(rules[-1] == "FINAL,DIRECT" and "DOMAIN-SUFFIX,github.com,PROXY" in rules
             and "DOMAIN-SUFFIX,youtube.com,PROXY" in rules and "DOMAIN,web.telegram.org,PROXY" in rules,
             "Trade variant must keep GitHub, YouTube and Telegram on PROXY and the direct fallback")
@@ -376,8 +371,8 @@ def waimao_check(files, policy):
         first = next(line for line in rules[1:] if (lambda kind, item: host == item or (
             kind == "DOMAIN-SUFFIX" and host.endswith("." + item)))(*line.split(",")[:2])
             and line.split(",")[0] in {"DOMAIN", "DOMAIN-SUFFIX"})
-        require(first.endswith("," + group), f"Trade sample not routed to the group: {host}")
-    for host, outcome in (("us-east-1.quick.aws", group), ("mail.google.com", group),
+        require(first.endswith("," + target), f"Incorrect trade route for {host}")
+    for host, outcome in (("us-east-1.quick.aws", target), ("mail.google.com", target),
                           ("youtubei.googleapis.com", "PROXY"), ("i.ytimg.com", "PROXY"),
                           ("www.youtube.com", "PROXY"), ("dl.google.com", "PROXY"),
                           ("storage.googleapis.com", "PROXY")):

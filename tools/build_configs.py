@@ -235,8 +235,9 @@ def shadowrocket_groups(policy):
 
 
 def shadowrocket(policy, waimao=False):
-    """waimao=True keeps every rule and only retargets business rows (plus the listed trade hosts) at the group."""
-    business = policy["waimao"]["group"] if waimao else "PROXY"
+    """Render the baseline or the trade variant with its additional business hosts."""
+    use_vps = waimao and policy["waimao"]["shadowrocket_use_vps"]
+    business = policy["waimao"]["group"] if use_vps else "PROXY"
     rows = [row for row in policy["sets"] if row["policy"] == "proxy"]
     selectors = {"threat": "DOMAIN-SET," + threat_source(policy),
                  "ads": "RULE-SET," + data_url(policy, "meta-ads.list")}
@@ -270,7 +271,7 @@ def shadowrocket(policy, waimao=False):
                  for row in policy["sets"] for url in row.get("shadowrocket_urls", ()))
     rules.extend(f"RULE-SET,{url},{outcome}" for _, url, outcome in community_providers(policy))
     rules.append("FINAL," + policy["fallback"])
-    return (shadowrocket_groups(policy) if waimao else "") + "\n".join(rules) + "\n"
+    return (shadowrocket_groups(policy) if use_vps else "") + "\n".join(rules) + "\n"
 
 
 def main():
@@ -280,13 +281,17 @@ def main():
     policy = json.loads(POLICY.read_bytes())
     notice = "# SOHO Network Rules | PolyForm-Noncommercial-1.0.0\n"
     url = "# https://polyformproject.org/licenses/noncommercial/1.0.0\n"
+    trade_note = (
+        "# Trade-group variant. Add your own nodes named 外贸-直连 and 外贸-中转 on the device.\n"
+        if policy["waimao"]["shadowrocket_use_vps"]
+        else "# Trade variant. Business traffic uses the proxy selected in Shadowrocket.\n"
+    )
     stable = ROOT / "dist/stable"
     generated = {
         "mihomo-merge.yaml": notice + url + "# Clash Verge Rev subscription-level Merge; install over your own profile.\n"
                              + yaml.safe_dump(windows(policy), sort_keys=False, width=1000, allow_unicode=True),
         "shadowrocket.conf": notice + url + "# Baseline import, update and routing verified on two iPhones.\n" + shadowrocket(policy),
-        "shadowrocket-waimao.conf": notice + url + "# Trade-group variant. Add your own nodes named 外贸-直连 and 外贸-中转 on the device.\n"
-                                    + shadowrocket(policy, waimao=True),
+        "shadowrocket-waimao.conf": notice + url + trade_note + shadowrocket(policy, waimao=True),
     }
     for name, body in generated.items():
         path = stable / name
