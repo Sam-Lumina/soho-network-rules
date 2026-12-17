@@ -287,7 +287,8 @@
     "+.copilot.microsoft.com",
     "+.copilot.com",
     "+.copilot.cloud.microsoft",
-    "+.copilot-stg.com"
+    "+.copilot-stg.com",
+    "smtp.hostinger.com"
   ],
   "proxy_exceptions": [
     "muse.ai",
@@ -392,7 +393,9 @@
     "shadowrocket_use_vps": true,
     "domains": ["+.perplexity.ai", "+.perplexity.com", "+.pplx.ai",
                 "+.quick.aws", "+.plato.ai.aws.dev", "+.awsapps.com", "oidc.us-east-1.amazonaws.com",
-                "identitycenter.amazonaws.com", "portal.sso.us-east-1.amazonaws.com"]
+                "identitycenter.amazonaws.com", "portal.sso.us-east-1.amazonaws.com",
+                "+.schwab.com", "+.schwabcdn.com", "+.schwabapi.com", "+.schwabpt.com",
+                "+.aboutschwab.com", "+.thinkorswim.com", "+.tdameritrade.com"]
   },
   "fallback": "DIRECT",
   "windows_fallback": "PROXY",

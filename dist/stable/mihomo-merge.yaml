@@ -462,6 +462,13 @@ rule-providers:
     - oidc.us-east-1.amazonaws.com
     - identitycenter.amazonaws.com
     - portal.sso.us-east-1.amazonaws.com
+    - +.schwab.com
+    - +.schwabcdn.com
+    - +.schwabapi.com
+    - +.schwabpt.com
+    - +.aboutschwab.com
+    - +.thinkorswim.com
+    - +.tdameritrade.com
 rules:
 - RULE-SET,soho-threat,REJECT
 - RULE-SET,soho-ads,REJECT
@@ -479,6 +486,7 @@ rules:
 - DOMAIN-SUFFIX,copilot.com,DIRECT
 - DOMAIN-SUFFIX,copilot.cloud.microsoft,DIRECT
 - DOMAIN-SUFFIX,copilot-stg.com,DIRECT
+- DOMAIN,smtp.hostinger.com,DIRECT
 - OR,((RULE-SET,soho-core-international),(RULE-SET,soho-youtube)),PROXY
 - OR,((RULE-SET,soho-core-international),(RULE-SET,soho-youtube)),REJECT
 - RULE-SET,soho-waimao-international,外贸
