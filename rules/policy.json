@@ -395,7 +395,10 @@
                 "+.quick.aws", "+.plato.ai.aws.dev", "+.awsapps.com", "oidc.us-east-1.amazonaws.com",
                 "identitycenter.amazonaws.com", "portal.sso.us-east-1.amazonaws.com",
                 "+.schwab.com", "+.schwabcdn.com", "+.schwabapi.com", "+.schwabpt.com",
-                "+.aboutschwab.com", "+.thinkorswim.com", "+.tdameritrade.com"]
+                "+.aboutschwab.com", "+.thinkorswim.com", "+.tdameritrade.com",
+                "charlesschwab.data.adobedc.net", "assets.adobedtm.com", "+.glance.net",
+                "+.launchdarkly.com", "+.schwabbank.com", "+.vip.symantec.com",
+                "+.schwabassetmanagement.com", "+.schwabfunds.com"]
   },
   "fallback": "DIRECT",
   "windows_fallback": "PROXY",

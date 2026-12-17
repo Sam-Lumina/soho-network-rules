@@ -469,6 +469,14 @@ rule-providers:
     - +.aboutschwab.com
     - +.thinkorswim.com
     - +.tdameritrade.com
+    - charlesschwab.data.adobedc.net
+    - assets.adobedtm.com
+    - +.glance.net
+    - +.launchdarkly.com
+    - +.schwabbank.com
+    - +.vip.symantec.com
+    - +.schwabassetmanagement.com
+    - +.schwabfunds.com
 rules:
 - RULE-SET,soho-threat,REJECT
 - RULE-SET,soho-ads,REJECT
