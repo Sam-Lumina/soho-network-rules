@@ -68,7 +68,13 @@ def build(core, output, policy):
         if sha256(threat).hexdigest() != policy["threat_mrs_sha256"]:
             raise ValueError("Compiled HaGeZi MRS differs from the audited snapshot")
         notes["tif-mini.mrs"] = {"source": tif, "source_sha256": sha256(plain).hexdigest()}
-        lists = {"meta-international.list": [], "meta-ads.list": []}
+        waimao_sources = {row["source"] for row in policy["sets"] if row["policy"] == "proxy" and row.get("waimao")}
+        lists = {
+            "meta-ads.list": [],
+            "meta-waimao.list": [],
+            "meta-proxy.list": [],
+            "meta-international.list": [],
+        }
         for name, blob in sources.items():
             source = temp / (name + ".mrs")
             source.write_bytes(blob)
@@ -77,10 +83,16 @@ def build(core, output, policy):
             records = list(domain_rules(result.read_bytes()))
             if not records:
                 raise ValueError("Empty MetaCubeX provider")
-            group = "meta-ads.list" if name == "soho-ads" else "meta-international.list"
-            lists[group].extend(records)
             detail = {"url": plan[name], "sha256": sha256(blob).hexdigest(), "count": len(records)}
-            notes.setdefault(group, {}).setdefault("sources", []).append(detail)
+            if name == "soho-ads":
+                target_groups = ("meta-ads.list",)
+            elif name in waimao_sources:
+                target_groups = ("meta-waimao.list", "meta-international.list")
+            else:
+                target_groups = ("meta-proxy.list", "meta-international.list")
+            for group in target_groups:
+                lists[group].extend(records)
+                notes.setdefault(group, {}).setdefault("sources", []).append(detail)
 
     artifacts = {"tif-mini.mrs": threat}
     for name, records in lists.items():

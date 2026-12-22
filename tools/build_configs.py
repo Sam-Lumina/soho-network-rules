@@ -256,7 +256,10 @@ def shadowrocket(policy, waimao=False):
     if waimao:
         rules.extend(domain_rule(host) + "," + business for host in policy["waimao"]["domains"])
     rules += [
-        "RULE-SET," + data_url(policy, "meta-international.list") + ",PROXY",
+        # Keep YouTube / GitHub / Telegram / Twitter (meta-proxy.list) ahead of meta-waimao.list
+        # because MetaCubeX google.mrs includes YouTube domains that must stay on PROXY.
+        "RULE-SET," + data_url(policy, "meta-proxy.list") + ",PROXY",
+        "RULE-SET," + data_url(policy, "meta-waimao.list") + "," + business,
     ]
     rules.extend(telegram_ip_rules(policy, f"{PAGES}/{TELEGRAM_IPS}", ("PROXY",)))
     if any(row["policy"] == "proxy_category" for row in policy["sets"]):

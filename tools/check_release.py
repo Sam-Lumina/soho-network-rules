@@ -33,6 +33,7 @@ OTHER_FILES = {
 ASSETS = {
     "LICENSE", "THIRD_PARTY_NOTICES.md", "SOURCE.md", "SHA256.json",
     "tif-mini.mrs", "meta-ads.list", "meta-international.list",
+    "meta-waimao.list", "meta-proxy.list",
 }
 CONFIGS = {"dist/stable/mihomo-merge.yaml", "dist/stable/shadowrocket.conf", "dist/stable/shadowrocket-waimao.conf"}
 COMMUNITY_LISTS = (COMMUNITY_MEDIA, COMMUNITY_ADULT, COMMUNITY_GAMBLING, COMMUNITY_PROXY, COMMUNITY_DIRECT)
@@ -178,7 +179,7 @@ def shadowrocket_check(files, directory, policy):
     require(config[0] == ["[Rule]"] and config[-1] == ["FINAL", "DIRECT"], "Shadowrocket section or final route")
     require(sum(row[0] == "FINAL" for row in config) == 1, "Shadowrocket final route count")
     table = {}
-    for leaf in ("meta-ads.list", "meta-international.list"):
+    for leaf in ("meta-ads.list", "meta-proxy.list", "meta-waimao.list", "meta-international.list"):
         table[f"{PAGES}/{directory.removeprefix('dist/')}/{leaf}"] = [
             row.split(",") for row in files[f"{directory}/{leaf}"].decode().splitlines()
         ]
@@ -291,8 +292,9 @@ def shadowrocket_check(files, directory, policy):
         raise ValueError("Shadowrocket rules have no final match")
 
     cases = {
-        "PROXY": ("chatgpt.com", "api.openai.com", "github.com", "www.google.com", "mail.google.com", "www.youtube.com",
-                  "web.telegram.org", "x.com", "www.linkedin.com", "web.whatsapp.com", "claude.ai", "grok.com",
+        "PROXY": ("chatgpt.com", "ws.chatgpt.com", "api.openai.com", "github.com", "www.google.com", "mail.google.com", "www.youtube.com",
+                  "youtu.be", "youtube-nocookie.com", "web.telegram.org", "x.com", "www.linkedin.com", "lnkd.in",
+                  "web.whatsapp.com", "wa.me", "claude.ai", "claude.com", "grok.com", "x.ai",
                   "muse.ai", "auth.muse.ai", "www.facebook.com", "www.instagram.com", "auth.meta.com",
                   "www.netflix.com", "open.spotify.com", "www.twitch.tv", "www.formula1.com",
                   "www.disneyplus.com", "www.primevideo.com", "tv.apple.com", "www.max.com", "discord.com",
@@ -358,6 +360,7 @@ def waimao_check(files, policy):
             "Unexpected section in trade variant")
     business = {domain_rule(host) + ",PROXY" for row in policy["sets"]
                 if row["policy"] == "proxy" and row.get("waimao") for host in row["domains"]}
+    business.add("RULE-SET," + data_url(policy, "meta-waimao.list") + ",PROXY")
     trade_only = {domain_rule(host) + "," + target for host in policy["waimao"]["domains"]}
     require(trade_only.issubset(rules), "Missing a trade-only route")
     require([line for line in rules if line not in trade_only] ==
@@ -366,20 +369,46 @@ def waimao_check(files, policy):
     require(rules[-1] == "FINAL,DIRECT" and "DOMAIN-SUFFIX,github.com,PROXY" in rules
             and "DOMAIN-SUFFIX,youtube.com,PROXY" in rules and "DOMAIN,web.telegram.org,PROXY" in rules,
             "Trade variant must keep GitHub, YouTube and Telegram on PROXY and the direct fallback")
-    for host in ("chatgpt.com", "api.openai.com", "claude.ai", "www.linkedin.com", "web.whatsapp.com",
-                 "mail.google.com", "gemini.google.com", "www.perplexity.ai", "grok.com"):
-        first = next(line for line in rules[1:] if (lambda kind, item: host == item or (
-            kind == "DOMAIN-SUFFIX" and host.endswith("." + item)))(*line.split(",")[:2])
-            and line.split(",")[0] in {"DOMAIN", "DOMAIN-SUFFIX"})
-        require(first.endswith("," + target), f"Incorrect trade route for {host}")
+
+    directory = "dist/data/" + policy["data_version"]
+    meta_tables = {}
+    for leaf in ("meta-proxy.list", "meta-waimao.list"):
+        meta_tables[data_url(policy, leaf)] = {
+            tuple(row.split(",")) for row in files[f"{directory}/{leaf}"].decode().splitlines()
+        }
+
+    def in_meta(entries, host):
+        labels = host.split(".")
+        return ("DOMAIN", host) in entries or any(
+            ("DOMAIN-SUFFIX", ".".join(labels[index:])) in entries for index in range(len(labels))
+        )
+
+    def trade_route(host):
+        for line in rules[1:]:
+            parts = line.split(",")
+            kind = parts[0]
+            if kind == "FINAL":
+                return parts[1]
+            if kind in {"DOMAIN", "DOMAIN-SUFFIX"}:
+                item, action = parts[1], parts[2]
+                if host == item or (kind == "DOMAIN-SUFFIX" and host.endswith("." + item)):
+                    return action
+            elif kind == "RULE-SET" and parts[1] in meta_tables:
+                if in_meta(meta_tables[parts[1]], host):
+                    return parts[2]
+        raise ValueError(f"No route matched {host} in trade variant")
+
+    for host in ("chatgpt.com", "ws.chatgpt.com", "api.openai.com", "claude.ai", "claude.com",
+                 "www.linkedin.com", "lnkd.in", "web.whatsapp.com", "wa.me",
+                 "mail.google.com", "gemini.google.com", "www.perplexity.ai", "grok.com", "x.ai"):
+        require(trade_route(host) == target, f"Incorrect trade route for {host}: got {trade_route(host)}")
     for host, outcome in (("us-east-1.quick.aws", target), ("mail.google.com", target),
                           ("youtubei.googleapis.com", "PROXY"), ("i.ytimg.com", "PROXY"),
-                          ("www.youtube.com", "PROXY"), ("dl.google.com", "PROXY"),
-                          ("storage.googleapis.com", "PROXY")):
-        first = next(line for line in rules[1:] if line.split(",")[0] in {"DOMAIN", "DOMAIN-SUFFIX"}
-                     and (lambda kind, item: host == item or (kind == "DOMAIN-SUFFIX" and host.endswith("." + item)))(
-                         *line.split(",")[:2]))
-        require(first.endswith("," + outcome), f"Trade variant first match for {host} must be {outcome}")
+                          ("www.youtube.com", "PROXY"), ("youtu.be", "PROXY"),
+                          ("youtube-nocookie.com", "PROXY"), ("dl.google.com", "PROXY"),
+                          ("dl.l.google.com", "PROXY"), ("storage.googleapis.com", "PROXY"),
+                          ("github.com", "PROXY"), ("web.telegram.org", "PROXY"), ("x.com", "PROXY")):
+        require(trade_route(host) == outcome, f"Trade variant first match for {host} must be {outcome}: got {trade_route(host)}")
 
 
 def filter_check(policy):
@@ -431,7 +460,7 @@ def check(files):
     require(len(mit_blocks) == 2 and {sha256(block).hexdigest() for block in mit_blocks} == MIT_NOTICE_SHA256,
             "Missing or modified full-text MIT notices")
     manifest = json.loads(files[directory + "/SHA256.json"])
-    require(set(manifest) == {"tif-mini.mrs", "meta-ads.list", "meta-international.list"}, "Unexpected data artifacts")
+    require(set(manifest) == {"tif-mini.mrs", "meta-ads.list", "meta-international.list", "meta-waimao.list", "meta-proxy.list"}, "Unexpected data artifacts")
     for filename, entry in manifest.items():
         data = files[f"{directory}/{filename}"]
         require(len(data) == entry["bytes"] and sha256(data).hexdigest() == entry["sha256"], f"Data checksum mismatch: {filename}")
