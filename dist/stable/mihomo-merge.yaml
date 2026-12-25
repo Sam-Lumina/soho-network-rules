@@ -146,6 +146,15 @@ rule-providers:
     proxy: PROXY
     interval: 86400
     path-in-bundle: geo/geosite/xai.mrs
+  soho-meta:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/soho-public/meta.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta.mrs
+    proxy: PROXY
+    interval: 86400
+    path-in-bundle: geo/geosite/meta.mrs
   soho-microsoft:
     type: http
     behavior: domain
@@ -164,6 +173,15 @@ rule-providers:
     proxy: PROXY
     interval: 86400
     path-in-bundle: geo/geosite/cn.mrs
+  soho-cn-ai:
+    type: http
+    behavior: domain
+    format: mrs
+    path: ./rule-providers/soho-public/cn-ai.mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-cn.mrs
+    proxy: PROXY
+    interval: 86400
+    path-in-bundle: geo/geosite/category-ai-cn.mrs
   soho-geoip-cn:
     type: http
     behavior: ipcidr
@@ -182,15 +200,6 @@ rule-providers:
     proxy: PROXY
     interval: 86400
     path-in-bundle: geo/geosite/category-ai-!cn.mrs
-  soho-meta:
-    type: http
-    behavior: domain
-    format: mrs
-    path: ./rule-providers/soho-public/meta.mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta.mrs
-    proxy: PROXY
-    interval: 86400
-    path-in-bundle: geo/geosite/meta.mrs
   soho-netflix:
     type: http
     behavior: domain
@@ -345,16 +354,14 @@ rule-providers:
     - twitter.com
     - api.x.com
     - api.twitter.com
-    - muse.ai
-    - auth.muse.ai
-    - www.facebook.com
-    - www.instagram.com
-    - auth.meta.com
     - +.coderabbit.gallery.vsassets.io
     - +.kimi.ai
     - +.moonshot.ai
     - +.minimax.io
     - +.qoder.com
+    - +.qwen.ai
+    - +.qwen.com
+    - +.suno.com
     - +.argotunnel.com
     - +.browser.run
     - +.cf-china.info
@@ -453,6 +460,14 @@ rule-providers:
     - www.grok.com
     - grok.x.com
     - api.x.ai
+    - +.facebook.com
+    - +.fbcdn.net
+    - +.instagram.com
+    - +.cdninstagram.com
+    - +.meta.com
+    - +.threads.net
+    - +.threads.com
+    - +.muse.ai
     - +.perplexity.ai
     - +.perplexity.com
     - +.pplx.ai
@@ -501,8 +516,8 @@ rules:
 - RULE-SET,soho-waimao-international,REJECT
 - OR,((RULE-SET,soho-telegram),(RULE-SET,soho-twitter)),PROXY
 - OR,((RULE-SET,soho-telegram),(RULE-SET,soho-twitter)),REJECT
-- OR,((RULE-SET,soho-google),(RULE-SET,soho-linkedin),(RULE-SET,soho-whatsapp),(RULE-SET,soho-anthropic),(RULE-SET,soho-xai)),外贸
-- OR,((RULE-SET,soho-google),(RULE-SET,soho-linkedin),(RULE-SET,soho-whatsapp),(RULE-SET,soho-anthropic),(RULE-SET,soho-xai)),REJECT
+- OR,((RULE-SET,soho-google),(RULE-SET,soho-linkedin),(RULE-SET,soho-whatsapp),(RULE-SET,soho-anthropic),(RULE-SET,soho-xai),(RULE-SET,soho-meta)),外贸
+- OR,((RULE-SET,soho-google),(RULE-SET,soho-linkedin),(RULE-SET,soho-whatsapp),(RULE-SET,soho-anthropic),(RULE-SET,soho-xai),(RULE-SET,soho-meta)),REJECT
 - RULE-SET,soho-telegram-ip,PROXY,no-resolve
 - RULE-SET,soho-telegram-ip,REJECT,no-resolve
 - IP-CIDR,91.105.192.0/23,PROXY,no-resolve
@@ -535,11 +550,10 @@ rules:
 - RULE-SET,soho-adult,REJECT
 - RULE-SET,soho-microsoft,DIRECT
 - RULE-SET,soho-cn,DIRECT
+- RULE-SET,soho-cn-ai,DIRECT
 - RULE-SET,soho-community-ai,PROXY
 - RULE-SET,soho-community-ai,REJECT
 - RULE-SET,soho-geoip-cn,DIRECT
-- RULE-SET,soho-meta,PROXY
-- RULE-SET,soho-meta,REJECT
 - RULE-SET,soho-netflix,PROXY
 - RULE-SET,soho-netflix,REJECT
 - RULE-SET,soho-hulu,PROXY

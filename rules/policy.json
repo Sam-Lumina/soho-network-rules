@@ -166,6 +166,23 @@
       "meta_path": "geo/geosite/xai.mrs"
     },
     {
+      "source": "soho-meta",
+      "policy": "proxy",
+      "waimao": true,
+      "kind": "domain",
+      "domains": [
+        "+.facebook.com",
+        "+.fbcdn.net",
+        "+.instagram.com",
+        "+.cdninstagram.com",
+        "+.meta.com",
+        "+.threads.net",
+        "+.threads.com"
+      ],
+      "windows_ipv4_only": false,
+      "meta_path": "geo/geosite/meta.mrs"
+    },
+    {
       "source": "soho-microsoft",
       "policy": "direct",
       "kind": "domain",
@@ -182,6 +199,14 @@
       "meta_path": "geo/geosite/cn.mrs"
     },
     {
+      "source": "soho-cn-ai",
+      "policy": "direct",
+      "kind": "domain",
+      "domains": [],
+      "windows_ipv4_only": false,
+      "meta_path": "geo/geosite/category-ai-cn.mrs"
+    },
+    {
       "source": "soho-geoip-cn",
       "policy": "direct",
       "kind": "ipcidr",
@@ -196,18 +221,6 @@
       "domains": [],
       "windows_ipv4_only": false,
       "meta_path": "geo/geosite/category-ai-!cn.mrs"
-    },
-    {
-      "source": "soho-meta",
-      "policy": "proxy_supplement",
-      "kind": "domain",
-      "domains": [],
-      "windows_ipv4_only": false,
-      "meta_path": "geo/geosite/meta.mrs",
-      "shadowrocket_urls": [
-        "https://raw.githubusercontent.com/poohyeban/shadowrocket-rules/main/rules/Facebook/Facebook.list",
-        "https://raw.githubusercontent.com/poohyeban/shadowrocket-rules/main/rules/Instagram/Instagram.list"
-      ]
     },
     {
       "source": "soho-netflix",
@@ -268,10 +281,11 @@
       "abema", "apple-tvplus", "bbc", "bluesky", "category-ai-!cn", "cloudflare", "dazn", "deezer", "discord",
       "discoveryplus", "disney", "espn", "huggingface", "hotstar",
       "internet-archive", "hbo", "line", "mytvsuper", "niconico", "perplexity",
-      "pinterest", "primevideo", "reddit", "signal", "soundcloud", "threads",
+      "pinterest", "primevideo", "reddit", "signal", "soundcloud",
       "tidal", "tiktok", "tver", "viu", "vimeo", "wikimedia"
     ],
     "direct_meta": [
+      "category-ai-cn",
       "category-bank-cn", "category-securities-cn", "category-documents-cn",
       "category-education-cn", "category-games-cn", "category-logistics-cn",
       "category-media-cn", "category-netdisk-cn", "category-social-media-cn",
@@ -291,16 +305,14 @@
     "smtp.hostinger.com"
   ],
   "proxy_exceptions": [
-    "muse.ai",
-    "auth.muse.ai",
-    "www.facebook.com",
-    "www.instagram.com",
-    "auth.meta.com",
     "+.coderabbit.gallery.vsassets.io",
     "+.kimi.ai",
     "+.moonshot.ai",
     "+.minimax.io",
     "+.qoder.com",
+    "+.qwen.ai",
+    "+.qwen.com",
+    "+.suno.com",
     "+.argotunnel.com",
     "+.browser.run",
     "+.cf-china.info",
@@ -391,7 +403,7 @@
   "waimao": {
     "group": "外贸",
     "shadowrocket_use_vps": true,
-    "domains": ["+.perplexity.ai", "+.perplexity.com", "+.pplx.ai",
+    "domains": ["+.muse.ai", "+.perplexity.ai", "+.perplexity.com", "+.pplx.ai",
                 "+.quick.aws", "+.plato.ai.aws.dev", "+.awsapps.com", "oidc.us-east-1.amazonaws.com",
                 "identitycenter.amazonaws.com", "portal.sso.us-east-1.amazonaws.com",
                 "+.schwab.com", "+.schwabcdn.com", "+.schwabapi.com", "+.schwabpt.com",

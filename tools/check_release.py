@@ -236,9 +236,7 @@ def shadowrocket_check(files, directory, policy):
     for path, entries in table.items():
         table[path] = set(map(tuple, entries))
     upstream = {url for row in policy["sets"] for url in row.get("shadowrocket_urls", ())}
-    require(upstream == {HULU_JAPAN, *{
-                f"https://raw.githubusercontent.com/poohyeban/shadowrocket-rules/main/rules/{name}/{name}.list"
-                for name in ("Facebook", "Instagram")}},
+    require(upstream == {HULU_JAPAN},
             "Unreviewed Shadowrocket community rule source")
     community = community_providers(policy)
     upstream.update(url for _, url, _ in community if url.startswith(ACL + "/"))
@@ -295,7 +293,7 @@ def shadowrocket_check(files, directory, policy):
         "PROXY": ("chatgpt.com", "ws.chatgpt.com", "api.openai.com", "github.com", "www.google.com", "mail.google.com", "www.youtube.com",
                   "youtu.be", "youtube-nocookie.com", "web.telegram.org", "x.com", "www.linkedin.com", "lnkd.in",
                   "web.whatsapp.com", "wa.me", "claude.ai", "claude.com", "grok.com", "x.ai",
-                  "muse.ai", "auth.muse.ai", "www.facebook.com", "www.instagram.com", "auth.meta.com",
+                  "www.facebook.com", "www.instagram.com", "auth.meta.com", "www.threads.net", "www.threads.com",
                   "www.netflix.com", "open.spotify.com", "www.twitch.tv", "www.formula1.com",
                   "www.disneyplus.com", "www.primevideo.com", "tv.apple.com", "www.max.com", "discord.com",
                   "www.tiktok.com", "www.perplexity.ai", "huggingface.co", "www.reddit.com", "www.wikipedia.org",
@@ -305,6 +303,7 @@ def shadowrocket_check(files, directory, policy):
                   "geminiweb-pa.clients.google.com", "geminiweb-pa.clients6.google.com", "aistudio.google.com",
                   "generativelanguage.googleapis.com", "cursor.com", "windsurf.com", "mistral.ai", "openrouter.ai",
                   "elevenlabs.io", "deepwiki.com", "kimi.ai", "moonshot.ai", "minimax.io", "qoder.com",
+                  "qwen.ai", "qwen.com", "suno.com",
                   "coderabbit.gallery.vsassets.io", "dash.cloudflare.com", "platform.dash.cloudflare.com",
                   "api.cloudflare.com", "brunhild.challenges.cloudflare.com", "a.nel.cloudflare.com",
                   "static.cloudflareinsights.com", "sample.pages.dev", "sample.workers.dev",
@@ -313,7 +312,8 @@ def shadowrocket_check(files, directory, policy):
                   "storage.googleapis.com"),
         "DIRECT": ("www.baidu.com", "www.taobao.com", "fe2cr.update.microsoft.com", "licdn.cn.cdn20.com",
                    "www.bilibili.com", "www.douyin.com", "www.icbc.com.cn", "store.steampowered.com",
-                   "www.epicgames.com", "soho-test.invalid", "moonshot.cn", "copilot.com",
+                   "www.epicgames.com", "soho-test.invalid", "moonshot.cn", "deepseek.com", "doubao.com",
+                   "z.ai", "workbuddy.cn", "copilot.com",
                    "copilot-stg.com", "copilot.cloud.microsoft", "copilot.microsoft.com"),
         "REJECT": tuple(host for host in ("doubleclick.net", "googlesyndication.com", "browser-intake-datadoghq.com",
                                          "o33249.ingest.sentry.io", "o33249.ingest.us.sentry.io", "openai.qualtrics.com")
@@ -400,14 +400,19 @@ def waimao_check(files, policy):
 
     for host in ("chatgpt.com", "ws.chatgpt.com", "api.openai.com", "claude.ai", "claude.com",
                  "www.linkedin.com", "lnkd.in", "web.whatsapp.com", "wa.me",
-                 "mail.google.com", "gemini.google.com", "www.perplexity.ai", "grok.com", "x.ai"):
+                 "mail.google.com", "gemini.google.com", "www.perplexity.ai", "grok.com", "x.ai",
+                 "www.facebook.com", "www.instagram.com", "auth.meta.com", "www.threads.net", "www.threads.com",
+                 "muse.ai", "auth.muse.ai"):
         require(trade_route(host) == target, f"Incorrect trade route for {host}: got {trade_route(host)}")
     for host, outcome in (("us-east-1.quick.aws", target), ("mail.google.com", target),
                           ("youtubei.googleapis.com", "PROXY"), ("i.ytimg.com", "PROXY"),
                           ("www.youtube.com", "PROXY"), ("youtu.be", "PROXY"),
                           ("youtube-nocookie.com", "PROXY"), ("dl.google.com", "PROXY"),
                           ("dl.l.google.com", "PROXY"), ("storage.googleapis.com", "PROXY"),
-                          ("github.com", "PROXY"), ("web.telegram.org", "PROXY"), ("x.com", "PROXY")):
+                          ("github.com", "PROXY"), ("web.telegram.org", "PROXY"), ("x.com", "PROXY"),
+                          ("qwen.ai", "PROXY"), ("qwen.com", "PROXY"), ("suno.com", "PROXY"),
+                          ("deepseek.com", "DIRECT"), ("doubao.com", "DIRECT"), ("z.ai", "DIRECT"),
+                          ("workbuddy.cn", "DIRECT")):
         require(trade_route(host) == outcome, f"Trade variant first match for {host} must be {outcome}: got {trade_route(host)}")
 
 
