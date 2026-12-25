@@ -110,6 +110,7 @@
         "+.googleapis.com",
         "+.gstatic.com",
         "gemini.google",
+        "+.antigravity.google",
         "+.gmail.com"
       ],
       "windows_ipv4_only": false,
@@ -403,7 +404,8 @@
   "waimao": {
     "group": "外贸",
     "shadowrocket_use_vps": true,
-    "domains": ["+.muse.ai", "+.perplexity.ai", "+.perplexity.com", "+.pplx.ai",
+    "domains": ["+.muse.ai", "cdn.workos.com", "setup.workos.com", "forwarder.workos.com",
+                "+.perplexity.ai", "+.perplexity.com", "+.pplx.ai",
                 "+.quick.aws", "+.plato.ai.aws.dev", "+.awsapps.com", "oidc.us-east-1.amazonaws.com",
                 "identitycenter.amazonaws.com", "portal.sso.us-east-1.amazonaws.com",
                 "+.schwab.com", "+.schwabcdn.com", "+.schwabapi.com", "+.schwabpt.com",

@@ -402,7 +402,8 @@ def waimao_check(files, policy):
                  "www.linkedin.com", "lnkd.in", "web.whatsapp.com", "wa.me",
                  "mail.google.com", "gemini.google.com", "www.perplexity.ai", "grok.com", "x.ai",
                  "www.facebook.com", "www.instagram.com", "auth.meta.com", "www.threads.net", "www.threads.com",
-                 "muse.ai", "auth.muse.ai"):
+                 "muse.ai", "auth.muse.ai", "cdn.workos.com", "setup.workos.com", "forwarder.workos.com",
+                 "antigravity.google"):
         require(trade_route(host) == target, f"Incorrect trade route for {host}: got {trade_route(host)}")
     for host, outcome in (("us-east-1.quick.aws", target), ("mail.google.com", target),
                           ("youtubei.googleapis.com", "PROXY"), ("i.ytimg.com", "PROXY"),

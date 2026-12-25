@@ -449,6 +449,7 @@ rule-providers:
     - +.googleapis.com
     - +.gstatic.com
     - gemini.google
+    - +.antigravity.google
     - +.gmail.com
     - +.linkedin.com
     - +.licdn.com
@@ -468,6 +469,9 @@ rule-providers:
     - +.threads.net
     - +.threads.com
     - +.muse.ai
+    - cdn.workos.com
+    - setup.workos.com
+    - forwarder.workos.com
     - +.perplexity.ai
     - +.perplexity.com
     - +.pplx.ai
